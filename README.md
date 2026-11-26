@@ -146,6 +146,76 @@ journalctl -u ugreen-diskiomon.service -f
 journalctl -u ugreen-led-manager-hotplug.service -f
 ```
 
+### Troubleshooting: LEDs stopped working after a kernel upgrade (DKMS / missing headers)
+
+**Symptom:** after a kernel update or cold boot, `ugreen-led-control status` reports `ugreen-probe-leds.service: failed`, with disk/network/Power LED monitoring inactive. The systemd log may contain:
+
+```text
+modprobe: FATAL: Module led-ugreen not found in directory /lib/modules/<new-kernel>
+```
+
+**Confirmed cause on the tested DXP6800 Pro:** the NAS booted into Debian Backports kernel `7.3.4+deb13-amd64`, while `led-ugreen/0.3` had only been built for the previous `7.2.12+deb13-amd64` kernel. The matching kernel headers were missing, so DKMS could not rebuild the driver. This is **not** necessarily a problem with the LED controller itself.
+
+**1. Diagnose before changing anything:**
+
+```bash
+uname -r
+dkms status -m led-ugreen -v 0.3
+ls -ld "/lib/modules/$(uname -r)/build"
+systemctl status ugreen-probe-leds.service --no-pager -l
+journalctl -b -u ugreen-probe-leds.service -n 50 --no-pager
+apt-cache policy linux-image-amd64 linux-headers-amd64
+```
+
+**2. Install matching headers for the running kernel** if `/lib/modules/$(uname -r)/build` does not exist. First review the APT simulation and ensure there are no unexpected removals:
+
+```bash
+apt update
+apt -s install "linux-headers-$(uname -r)" build-essential dkms
+apt install "linux-headers-$(uname -r)" build-essential dkms
+```
+
+When the exact headers are available, Debian's headers post-install hook normally triggers DKMS automatically. If `dkms status` still does **not** show `installed` for the *running* kernel, build it explicitly:
+
+```bash
+dkms install -m led-ugreen -v 0.3 -k "$(uname -r)"
+```
+
+If this fails, inspect the DKMS build log before proceeding (`find /var/lib/dkms/led-ugreen/0.3 -name make.log -print`). Never substitute headers from a different kernel version.
+
+**3. Restore LED services:**
+
+```bash
+modprobe led-ugreen
+systemctl reset-failed ugreen-probe-leds.service
+systemctl restart ugreen-probe-leds.service
+ugreen-led-control restart
+ugreen-led-control status
+dkms status -m led-ugreen -v 0.3
+```
+
+**4. Prevent missing headers on subsequent kernel updates (Debian 13 / OMV 8 Backports):**
+
+On the tested NAS, OMV already provided `trixie-backports` and the APT preference file `/etc/apt/preferences.d/openmediavault-kernel-backports.pref`. The `linux-image-amd64` metapackage was installed, but **`linux-headers-amd64` was not**, so kernel upgrades did not automatically bring matching headers.
+
+Check that both metapackages resolve to the **same kernel series/source**, and that Backports is configured as intended on *your* system:
+
+```bash
+apt-cache policy linux-image-amd64 linux-headers-amd64
+apt -s install linux-headers-amd64
+```
+
+If the simulation selects the matching version and shows no unexpected removals, install the headers metapackage:
+
+```bash
+apt install linux-headers-amd64
+dpkg-query -W linux-image-amd64 linux-headers-amd64
+```
+
+**Real-world fix tested:** both metapackages resolved to `7.3.4-1~bpo13+1`; DKMS successfully rebuilt `led-ugreen/0.3` for kernel `7.3.4+deb13-amd64`, and all five LED services returned to active in DAY mode. No changes to the RAID or Docker stack were required.
+
+**Caution:** do **not** run `dkms remove --all` or `apt autoremove` as part of this fix. Kernel ABI compatibility is still not guaranteed for future versions; check DKMS results after each upgrade. Other distributions or UGREEN models may use different kernel packages and repositories.
+
 **Observed disk LEDs on the tested host:** green `0 255 0` = healthy/awake; blue `0 0 255` = standby; red `255 0 0` = SMART failure or unavailable (depending on monitoring/configuration). The helper never forces drives to sleep. Disk/LED slot mapping and network-interface names can differ on other machines. Do not force active RAID member drives into standby for testing.
 
 ## Acknowledgement
