@@ -775,6 +775,82 @@ ls -l /usr/local/sbin/ugreen-led-control* /usr/sbin/ugreen-led-control 2>/dev/nu
 
 Sur ce NAS, l'ancien `/usr/local/sbin/ugreen-led-control` masquait le nouveau script. Il a été renommé en `.bak`.
 
+#### 11.8. LED éteintes après mise à jour du noyau — DKMS et en-têtes manquants (incident du 26/11/2026)
+
+**Symptôme observé sur le DXP6800 Pro :** après extinction et redémarrage du NAS, `ugreen-led-control status` affichait `Mode: DAY`, mais `ugreen-probe-leds.service: failed`. Les moniteurs disques, réseau et Power étaient inactifs ; seul le service hotplug était actif.
+
+Le journal de démarrage indiquait :
+
+```text
+modprobe: FATAL: Module led-ugreen not found in directory /lib/modules/7.3.4+deb13-amd64
+```
+
+**Cause confirmée :** le système avait démarré sur le nouveau noyau Debian Backports `7.3.4+deb13-amd64`, alors que `led-ugreen/0.3` n'était installé par DKMS que pour l'ancien noyau `7.2.12+deb13-amd64`. Le lien `/lib/modules/7.3.4+deb13-amd64/build` était absent : les en-têtes du nouveau noyau n'avaient pas été installés. Le bus I²C était disponible, ce qui excluait le problème de temporisation I²C initialement envisagé.
+
+**1. Vérifier le noyau, DKMS et les journaux :**
+
+```bash
+uname -r
+dkms status -m led-ugreen -v 0.3
+ls -ld "/lib/modules/$(uname -r)/build"
+systemctl status ugreen-probe-leds.service --no-pager -l
+journalctl -b -u ugreen-probe-leds.service -n 100 --no-pager
+apt-cache policy linux-image-amd64 linux-headers-amd64
+```
+
+**2. Installer les en-têtes correspondant exactement au noyau actif**, si le lien `build` est manquant. Vérifier d'abord que la simulation APT ne prévoit aucune suppression inattendue :
+
+```bash
+apt update
+apt -s install "linux-headers-$(uname -r)" build-essential dkms
+apt install "linux-headers-$(uname -r)" build-essential dkms
+```
+
+Dans le cas testé, le script de post-installation des en-têtes a automatiquement reconstruit le module :
+
+```text
+Autoinstall on 7.3.4+deb13-amd64 succeeded for module(s) led-ugreen.
+```
+
+Si DKMS ne signale toujours pas `installed` pour le noyau courant :
+
+```bash
+dkms install -m led-ugreen -v 0.3 -k "$(uname -r)"
+```
+
+En cas d'erreur de compilation, inspecter les journaux retournés par `find /var/lib/dkms/led-ugreen/0.3 -name make.log -print`. Ne pas compiler avec les en-têtes d'un noyau différent.
+
+**3. Relancer le pilote et les LED :**
+
+```bash
+modprobe led-ugreen
+systemctl reset-failed ugreen-probe-leds.service
+systemctl restart ugreen-probe-leds.service
+ugreen-led-control restart
+ugreen-led-control status
+dkms status -m led-ugreen -v 0.3
+```
+
+**Résultat confirmé :** les cinq services LED sont redevenus actifs en mode DAY. DKMS affichait `led-ugreen/0.3` comme `installed` pour les noyaux 7.2.12 et 7.3.4, le module `led_ugreen` était chargé et `/sys/class/leds/power/brightness` retournait `50`.
+
+**4. Prévenir la panne lors de futurs changements de noyau sous OMV 8 / Debian 13 :**
+
+Sur ce NAS, OMV avait déjà configuré `trixie-backports` et les préférences APT dans `/etc/apt/preferences.d/openmediavault-kernel-backports.pref` (priorité 500 pour les familles `linux-image-*` et `linux-headers-*`). Cependant, seul le métapaquet `linux-image-amd64` était installé, **pas `linux-headers-amd64`**. Les mises à jour de noyau n'entraînaient donc pas automatiquement celles des en-têtes.
+
+```bash
+apt-cache policy linux-image-amd64 linux-headers-amd64
+apt -s install linux-headers-amd64
+# Si les versions sont alignées et sans suppression inattendue :
+apt install linux-headers-amd64
+dpkg-query -W linux-image-amd64 linux-headers-amd64
+```
+
+**Validation réelle du 26/11/2026 :** les deux métapaquets sont désormais installés en version `7.3.4-1~bpo13+1`. Aucune suppression de paquet lors de cette installation, aucun paquet bloqué avec `apt-mark showhold`. Le suivi des en-têtes devrait permettre les reconstructions automatiques DKMS aux prochaines mises à jour, **sous réserve de compatibilité du pilote avec le nouveau noyau**.
+
+**Précautions :** ne pas exécuter `dkms remove --all`, `apt autoremove` ou modifier le RAID / Docker pour résoudre cet incident. Vérifier les dépôts et les versions APT sur tout autre NAS : la configuration Backports décrite correspond au système testé.
+
+---
+
 ### 12\. Sauvegardes et désinstallation
 
 #### 12.1. Où sont les sauvegardes ?
@@ -1171,4 +1247,4 @@ journalctl -u ugreen-led-manager-hotplug.service -n 30 --no-pager
 
 Le hotplug est déjà embarqué via `ugreen-led-manager-hotplug.service`, qui écoute les événements `udevadm monitor --udev --property --subsystem-match=block`. Il redémarre le moniteur disques environ 3 secondes après un événement SATA pertinent, **uniquement en DAY**. Aucune règle `.rules` additionnelle n'est nécessaire. Les anciens tests d'ajout/retrait SATA concernent la v1.0.3 ; ils n'ont pas été répétés après installation de la 1.0.4.
 
-**Limites :** installation vierge, compatibilité avec d'autres NAS UGREEN, persistance OFF après reboot et nouveaux noyaux non validés. Ne pas utiliser `hdparm -y` sur les membres du RAID actif pour tester les LED.
+**Limites :** installation vierge, compatibilité avec d'autres NAS UGREEN, persistance OFF après reboot non validée. La reconstruction DKMS et les LED ont depuis été testées sur le noyau 7.3.4 (26/11/2026, voir § 11.8) ; la compatibilité avec les noyaux futurs reste à vérifier. Ne pas utiliser `hdparm -y` sur les membres du RAID actif pour tester les LED.
