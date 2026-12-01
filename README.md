@@ -1,4 +1,4 @@
-# UGREEN LED All-in-One for Debian 13 / OpenMediaVault 8
+# Ugreen LED Control for Debian 13 / OpenMediaVault 8
 
 Unofficial integration of the UGREEN front-panel LED driver, monitoring tools, and systemd management into one Debian package, **`ugreen-led-complete`**.
 
