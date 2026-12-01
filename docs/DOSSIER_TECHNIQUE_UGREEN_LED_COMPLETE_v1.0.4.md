@@ -1,4 +1,4 @@
-# UGREEN LED Complete — Dossier technique et historique du projet
+# UGREEN LED Complete — Dossier technique et historique du projet 
 
 **Version logicielle documentée :** `1.0.4`  
 **État du projet :** v1.0.4 développée et testée ; **v1.0.5 non développée**  
