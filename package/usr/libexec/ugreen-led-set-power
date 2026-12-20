@@ -2,9 +2,17 @@
 set -eu
 state=/var/lib/ugreen-led-complete
 led=/sys/class/leds/power
+conf=/etc/ugreen-leds.conf
 [ -e "$state/disabled" ] && exit 0
 [ -w "$led/brightness" ] || { echo 'Power LED not available' >&2; exit 1; }
 if [ -e "$state/night" ]; then level=10; else level=50; fi
+color='255 0 255'
+if [ -r "$conf" ]; then
+    val=$(sed -n 's/^[[:space:]]*COLOR_POWER=//p' "$conf" | tail -n 1 | tr -d "\"'")
+    if printf '%s\n' "$val" | grep -Eq '^[0-9]{1,3} [0-9]{1,3} [0-9]{1,3}$'; then
+        color=$val
+    fi
+fi
 printf '%s\n' none > "$led/blink_type"
-printf '%s\n' '255 0 255' > "$led/color"
+printf '%s\n' "$color" > "$led/color"
 printf '%s\n' "$level" > "$led/brightness"
