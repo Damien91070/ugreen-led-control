@@ -45,3 +45,7 @@ ugreen-led-control status
 ~~~
 
 Check the SHA-256 printed with the release asset after publication; do not assume any previously published 1.0.4 checksum applies to 1.0.5.
+
+## Built candidate SHA-256
+
+`6440e5a8f5b373bdcf7b9f9809380b63254a47604bc59c0bd52c8fe699088091` — `ugreen-led-complete_1.0.5_amd64.deb` (local build, not yet uploaded as a GitHub Release asset). See [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt).
