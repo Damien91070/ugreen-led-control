@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — configurable Power LED RGB (community contribution)
+
+- Inspired by [@lordbeniel](https://github.com/lordbeniel/ugreen-led-control): optional `COLOR_POWER="R G B"` in `/etc/ugreen-leds.conf`.
+- Hardened input validation: each channel must be an integer in the 0–255 range; invalid or absent configuration defaults to purple `255 0 255`.
+- Preserve DAY brightness 50, NIGHT brightness 10, and existing OFF behaviour; apply changes with `ugreen-led-control restart`.
+- Development sources only: **no new release, no rebuilt `.deb`, and no physical hardware validation yet**. Published v1.0.4 remains unchanged.
+
+
 ## 1.0.4 — LED day/night/off and restart (validated on DXP6800 Pro)
 
 - Add `ugreen-led-control day`, `night`, `restart`; keep `on` as alias for `day`, plus `off` and `status`.
