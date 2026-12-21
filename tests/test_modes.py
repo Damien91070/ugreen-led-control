@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as d:
     shim=bindir/'systemctl'
     shim.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "'+str(root/'calls')+'"\nif [ "$1" = is-active ]; then echo active; fi\n')
     shim.chmod(0o755)
-    rewrite=lambda s:s.replace('/var/lib/ugreen-led-complete',str(state)).replace('/sys/class/leds',str(sysfs))
+    rewrite=lambda s:s.replace('/var/lib/ugreen-led-complete',str(state)).replace('/sys/class/leds',str(sysfs)).replace('/etc/ugreen-leds.conf',str(root/'ugreen-leds.conf'))
     ctl=root/'control'; ctl.write_text(rewrite(CONTROL));ctl.chmod(0o755)
     cond=root/'cond';cond.write_text(rewrite(HELPER));cond.chmod(0o755)
     pcond=root/'pcond';pcond.write_text(rewrite(PWR_COND));pcond.chmod(0o755)
@@ -54,4 +54,33 @@ with tempfile.TemporaryDirectory() as d:
     assert 'restart ugreen-led-manager-power.service' in actions
     assert 'stop ugreen-led-manager-hotplug.service' in actions
     assert 'restart ugreen-led-manager-hotplug.service' in actions
+    # Contributor feature: Power LED RGB configuration with safe fallback.
+    config=root/'ugreen-leds.conf'
+    power_color=sysfs/'power/color'
+    assert power_color.read_text().strip()=='255 0 255'
+    test_cases=[
+        ('COLOR_POWER="0 0 255"\n','0 0 255'),
+        ("  COLOR_POWER = '12 34 56'  # blue-ish\n",'12 34 56'),
+        ('COLOR_POWER="255 255 255"\n','255 255 255'),
+        ('COLOR_POWER="999 0 0"\n','255 0 255'),
+        ('COLOR_POWER="-1 0 0"\n','255 0 255'),
+        ('COLOR_POWER="a b c"\n','255 0 255'),
+        ('COLOR_POWER="1 2 3 4"\n','255 0 255'),
+        ('COLOR_POWER="$(touch '+str(root/'injection')+')"\n','255 0 255'),
+    ]
+    for config_text,expected_color in test_cases:
+        config.write_text(config_text)
+        result=run(power)
+        assert result.returncode==0,(config_text,result.stderr)
+        assert power_color.read_text().strip()==expected_color,(config_text,power_color.read_text())
+    assert not (root/'injection').exists()
+    config.write_text('COLOR_POWER="1 2 3"\n')
+    assert run(ctl,'night').returncode==0
+    assert run(power).returncode==0
+    assert power_color.read_text().strip()=='1 2 3'
+    assert (sysfs/'power/brightness').read_text().strip()=='10'
+    assert run(ctl,'off').returncode==0
+    assert run(power).returncode==0
+    assert (sysfs/'power/brightness').read_text().strip()=='0'
+    print('PASS: configurable Power RGB, invalid RGB fallback, no config execution, DAY/NIGHT/OFF compatibility')
     print('PASS: modes DAY/NIGHT/OFF, restart persistence, mode gates, power LED brightness, systemctl actions')
