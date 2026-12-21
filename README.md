@@ -55,6 +55,19 @@ The polling interval is **at least 30 seconds**, even if a legacy config sets `S
 
 **Validated on DXP6800 Pro:** DAY/NIGHT transitions, OFF→DAY, restart in DAY/NIGHT, NIGHT persistence across reboot. OFF persistence across reboot and post-upgrade SATA hotplug not separately validated. See [1.0.4 release notes](RELEASE_NOTES_v1.0.4.md).
 
+### Development: configurable Power LED colour (unreleased)
+
+Thanks to [@lordbeniel](https://github.com/lordbeniel) for proposing configurable Power LED colours in [his fork](https://github.com/lordbeniel/ugreen-led-control). The source code now supports an optional `COLOR_POWER` setting in `/etc/ugreen-leds.conf`:
+
+```bash
+COLOR_POWER="0 0 255"  # blue Power LED, for example
+ugreen-led-control restart
+```
+
+Only three RGB integers in the range 0–255 are accepted; missing or invalid values fall back to purple (`255 0 255`). DAY/NIGHT brightness and OFF behaviour are unchanged. The configuration is read without executing shell code from the config file.
+
+**Development source only — not included in the published v1.0.4 `.deb`.** This extension has been reviewed locally but has not yet been validated on the physical DXP6800 Pro; it is not a v1.0.5 release.
+
 ## Features
 
 - Consolidates three older packages: `led-ugreen-dkms 0.3`, `led-ugreen-utils 0.3`, and `ugreen-led-manager 1.0.0`.
