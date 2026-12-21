@@ -1,0 +1,47 @@
+# UGREEN LED Control v1.0.5 — Release candidate
+
+**Status:** Debian package built and offline-tested; upgrade of the finished v1.0.5 package on the NAS is not yet validated. Not yet published as a GitHub Release.
+
+## New in 1.0.5
+
+- Optional RGB Power LED colour via **COLOR_POWER** in **/etc/ugreen-leds.conf** (e.g. `COLOR_POWER="0 0 255"`).
+- Purple default (`255 0 255`) if missing or invalid; all RGB channels checked against 0–255.
+- DAY brightness 50, NIGHT brightness 10, OFF brightness 0, unchanged.
+- Restart reapplies the configured colour using the existing **ugreen-led-manager-power.service**; no new systemd service.
+- Configuration treated as data, not executed.
+
+## Community credit
+
+Thanks to **[@lordbeniel](https://github.com/lordbeniel)** for suggesting configurable Power LED colours in [his fork](https://github.com/lordbeniel/ugreen-led-control), with commits [36fd245](https://github.com/lordbeniel/ugreen-led-control/commit/36fd245b540649cc7eafe291d65d26d3baa3cfdd) and [36f0493](https://github.com/lordbeniel/ugreen-led-control/commit/36f0493e2c952835a998be30e0e639feb0ed38df). Our integration adds bounds checking and automated tests.
+
+Original upstream by [@miskcoo](https://github.com/miskcoo/ugreen_leds_controller), under the MIT license.
+
+## Local validation
+
+**Hardware (DXP6800 Pro, Debian 13 / OMV 8):** blue Power LED in DAY (50) and NIGHT (10), OFF brightness 0, default purple restored with setting removed, and reboot reported successful.
+
+**Package build:** offline tests for LED modes and HDD standby passed. Debian package metadata shows version 1.0.5 amd64. Payload comparison against the archived v1.0.4 .deb showed **only two modified files**: the Power LED script and the example configuration. No files added or removed.
+
+**Remaining before publication:** install/upgrade this newly built v1.0.5 .deb on the NAS and check services and configuration persistence. No testing of other NAS models.
+
+## Setup
+
+~~~bash
+# Optional custom RGB; omit COLOR_POWER to use purple
+COLOR_POWER="0 0 255"
+ugreen-led-control restart
+cat /sys/class/leds/power/color
+~~~
+
+Existing local configuration is retained during upgrade. A new example setting is provided in **/etc/ugreen-leds.example.conf**.
+
+## Install after validation of the downloaded archive
+
+~~~bash
+apt -s install ./ugreen-led-complete_1.0.5_amd64.deb
+apt install ./ugreen-led-complete_1.0.5_amd64.deb
+ugreen-led-control restart
+ugreen-led-control status
+~~~
+
+Check the SHA-256 printed with the release asset after publication; do not assume any previously published 1.0.4 checksum applies to 1.0.5.
