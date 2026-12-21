@@ -1,6 +1,6 @@
 # UGREEN LED Control v1.0.5 — Release notes
 
-**Status:** Debian package built, offline-tested, and upgraded successfully from 1.0.4 to 1.0.5 on the DXP6800 Pro. Release asset upload on GitHub remains a separate publication step.
+**Status (21 December 2026):** Debian package built, offline-tested, and upgraded successfully from 1.0.4 to 1.0.5 on the DXP6800 Pro. GitHub API still lists v1.0.4 as the latest Release and no v1.0.5 tag is visible; uploading/publishing the v1.0.5 GitHub Release remains to be confirmed.
 
 ## New in 1.0.5
 
@@ -44,8 +44,8 @@ ugreen-led-control restart
 ugreen-led-control status
 ~~~
 
-Check the SHA-256 printed with the release asset after publication; do not assume any previously published 1.0.4 checksum applies to 1.0.5.
+Check the SHA-256 of any downloaded release asset against the value below; do not assume a prior 1.0.4 checksum applies to 1.0.5. Do not rely on a GitHub download URL for v1.0.5 until the Release asset is visible.
 
-## Built candidate SHA-256
+## Verified build SHA-256
 
 `6440e5a8f5b373bdcf7b9f9809380b63254a47604bc59c0bd52c8fe699088091` — `ugreen-led-complete_1.0.5_amd64.deb` (verified local build; verify checksum after uploading the GitHub Release asset). See [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt).
