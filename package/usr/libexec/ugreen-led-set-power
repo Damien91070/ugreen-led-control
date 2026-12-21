@@ -2,9 +2,37 @@
 set -eu
 state=/var/lib/ugreen-led-complete
 led=/sys/class/leds/power
+conf=/etc/ugreen-leds.conf
 [ -e "$state/disabled" ] && exit 0
 [ -w "$led/brightness" ] || { echo 'Power LED not available' >&2; exit 1; }
 if [ -e "$state/night" ]; then level=10; else level=50; fi
+
+# Configurable Power LED colour, inspired by @lordbeniel:
+# https://github.com/lordbeniel/ugreen-led-control
+# Parse as data (never source/eval the config) and accept only RGB values 0..255.
+color='255 0 255'
+if [ -r "$conf" ]; then
+    configured=$(awk '
+        /^[[:space:]]*COLOR_POWER[[:space:]]*=/ {
+            sub(/^[[:space:]]*COLOR_POWER[[:space:]]*=[[:space:]]*/, "")
+            sub(/[[:space:]]*#.*/, "")
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+            if ($0 ~ /^".*"$/ || $0 ~ /^\047.*\047$/)
+                $0 = substr($0, 2, length($0) - 2)
+            n = split($0, rgb, /[[:space:]]+/)
+            valid = (n == 3)
+            for (i = 1; i <= n; i++) {
+                if (rgb[i] !~ /^[0-9]+$/ || length(rgb[i]) > 3 || (rgb[i] + 0) > 255)
+                    valid = 0
+            }
+            if (valid) selected = (rgb[1] + 0) " " (rgb[2] + 0) " " (rgb[3] + 0)
+            else selected = ""
+        }
+        END { if (selected != "") print selected }
+    ' "$conf")
+    [ -z "$configured" ] || color=$configured
+fi
+
 printf '%s\n' none > "$led/blink_type"
-printf '%s\n' '255 0 255' > "$led/color"
+printf '%s\n' "$color" > "$led/color"
 printf '%s\n' "$level" > "$led/brightness"
