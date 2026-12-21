@@ -66,7 +66,7 @@ ugreen-led-control restart
 
 Only three RGB integers in the range 0–255 are accepted; missing or invalid values fall back to purple (`255 0 255`). DAY/NIGHT brightness and OFF behaviour are unchanged. The configuration is read without executing shell code from the config file.
 
-**v1.0.5 source prepared; Release not yet published.** The updated script has been tested on the physical DXP6800 Pro in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the setting (purple 50); NAS restart was also reported successful. Validation of the full v1.0.5 `.deb` install/upgrade remains pending. The published v1.0.4 `.deb` does not include this feature.
+**v1.0.5 package built and offline-tested; GitHub Release not yet published.** The updated script has been tested on the physical DXP6800 Pro in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the setting (purple 50); NAS restart was also reported successful. Offline regression tests and the local Debian package build passed. Installation/upgrade using the finished v1.0.5 `.deb` on the NAS remains to be validated. The published v1.0.4 `.deb` does not include this feature. See [v1.0.5 release-candidate notes](RELEASE_NOTES_v1.0.5.md).
 
 ## Features
 
