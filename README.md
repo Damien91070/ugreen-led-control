@@ -22,7 +22,7 @@ Unofficial integration of the UGREEN front-panel LED driver, monitoring tools, a
 | NAS administration | OpenMediaVault 8 |
 | Tested kernel | `7.2.12+deb13-amd64` |
 | Driver | `led-ugreen/0.3`, built with DKMS |
-| Current tested integration | **v1.0.4** |
+| Last published hardware-tested package | **v1.0.4** |
 
 v1.0.2 was tested for upgrade, driver setup, systemd services, LED controls, reboot persistence, and SATA hotplug. **v1.0.3 and v1.0.4 were installed and hardware-tested** on the same NAS. v1.0.4 adds persistent DAY/NIGHT/OFF modes and restart.
 
@@ -55,7 +55,7 @@ The polling interval is **at least 30 seconds**, even if a legacy config sets `S
 
 **Validated on DXP6800 Pro:** DAY/NIGHT transitions, OFF→DAY, restart in DAY/NIGHT, NIGHT persistence across reboot. OFF persistence across reboot and post-upgrade SATA hotplug not separately validated. See [1.0.4 release notes](RELEASE_NOTES_v1.0.4.md).
 
-### Development: configurable Power LED colour (unreleased)
+### Upcoming v1.0.5: configurable Power LED colour
 
 Thanks to [@lordbeniel](https://github.com/lordbeniel) for proposing configurable Power LED colours in [his fork](https://github.com/lordbeniel/ugreen-led-control). The source code now supports an optional `COLOR_POWER` setting in `/etc/ugreen-leds.conf`:
 
@@ -66,14 +66,14 @@ ugreen-led-control restart
 
 Only three RGB integers in the range 0–255 are accepted; missing or invalid values fall back to purple (`255 0 255`). DAY/NIGHT brightness and OFF behaviour are unchanged. The configuration is read without executing shell code from the config file.
 
-**Development source only — not included in the published v1.0.4 `.deb`.** This extension has been reviewed locally but has not yet been validated on the physical DXP6800 Pro; it is not a v1.0.5 release.
+**v1.0.5 source prepared; Release not yet published.** The updated script has been tested on the physical DXP6800 Pro in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the setting (purple 50); NAS restart was also reported successful. Validation of the full v1.0.5 `.deb` install/upgrade remains pending. The published v1.0.4 `.deb` does not include this feature.
 
 ## Features
 
 - Consolidates three older packages: `led-ugreen-dkms 0.3`, `led-ugreen-utils 0.3`, and `ugreen-led-manager 1.0.0`.
 - DKMS kernel driver, disk activity and SMART indication, network activity LEDs.
 - SATA hotplug detection and disk LED monitor refresh.
-- Power LED policy: DAY purple brightness 50, NIGHT purple brightness 10, OFF all LED channels off. Control `on|day|night|off|restart|status`.
+- Power LED policy: DAY brightness 50, NIGHT brightness 10, OFF all LED channels off; violet default, optional configurable RGB in v1.0.5 sources. Control `on|day|night|off|restart|status`.
 - New v1.0.3 disk standby / wake LED indicator.
 - APT dependencies including `i2c-tools`, migration/setup, diagnostic scripts.
 
