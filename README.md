@@ -55,7 +55,7 @@ The polling interval is **at least 30 seconds**, even if a legacy config sets `S
 
 **Validated on DXP6800 Pro:** DAY/NIGHT transitions, OFF→DAY, restart in DAY/NIGHT, NIGHT persistence across reboot. OFF persistence across reboot and post-upgrade SATA hotplug not separately validated. See [1.0.4 release notes](RELEASE_NOTES_v1.0.4.md).
 
-### Upcoming v1.0.5: configurable Power LED colour
+### v1.0.5 (tested package; GitHub Release pending): configurable Power LED colour
 
 Thanks to [@lordbeniel](https://github.com/lordbeniel) for proposing configurable Power LED colours in [his fork](https://github.com/lordbeniel/ugreen-led-control). The source code now supports an optional `COLOR_POWER` setting in `/etc/ugreen-leds.conf`:
 
