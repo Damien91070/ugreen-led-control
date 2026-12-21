@@ -20,11 +20,12 @@ Unofficial integration of the UGREEN front-panel LED driver, monitoring tools, a
 | NAS | **UGREEN DXP6800 Pro** |
 | OS | Debian 13 (Trixie) |
 | NAS administration | OpenMediaVault 8 |
-| Tested kernel | `7.2.12+deb13-amd64` |
+| Tested kernel history | `7.2.12+deb13-amd64`; DKMS also rebuilt successfully for `7.3.4+deb13-amd64` |
 | Driver | `led-ugreen/0.3`, built with DKMS |
-| Last published hardware-tested package | **v1.0.4** |
+| Latest installed and tested package | **v1.0.5** (GitHub Release not visible as of 21 December 2026) |
+| Latest confirmed GitHub Release | **v1.0.4** |
 
-v1.0.2 was tested for upgrade, driver setup, systemd services, LED controls, reboot persistence, and SATA hotplug. **v1.0.3 and v1.0.4 were installed and hardware-tested** on the same NAS. v1.0.4 adds persistent DAY/NIGHT/OFF modes and restart.
+v1.0.2 was tested for upgrade, driver setup, systemd services, LED controls, reboot persistence, and SATA hotplug. **v1.0.3, v1.0.4 and v1.0.5 were installed and hardware-tested** on the same NAS. v1.0.4 added persistent DAY/NIGHT/OFF modes and restart; v1.0.5 adds an optional configurable Power LED RGB colour.
 
 ### Tested disk standby / wake sequence (v1.0.3)
 
@@ -55,7 +56,7 @@ The polling interval is **at least 30 seconds**, even if a legacy config sets `S
 
 **Validated on DXP6800 Pro:** DAY/NIGHT transitions, OFF→DAY, restart in DAY/NIGHT, NIGHT persistence across reboot. OFF persistence across reboot and post-upgrade SATA hotplug not separately validated. See [1.0.4 release notes](RELEASE_NOTES_v1.0.4.md).
 
-### v1.0.5 (tested package; GitHub Release pending): configurable Power LED colour
+### v1.0.5 — configurable Power LED colour (hardware-tested)
 
 Thanks to [@lordbeniel](https://github.com/lordbeniel) for proposing configurable Power LED colours in [his fork](https://github.com/lordbeniel/ugreen-led-control). The source code now supports an optional `COLOR_POWER` setting in `/etc/ugreen-leds.conf`:
 
@@ -66,14 +67,16 @@ ugreen-led-control restart
 
 Only three RGB integers in the range 0–255 are accepted; missing or invalid values fall back to purple (`255 0 255`). DAY/NIGHT brightness and OFF behaviour are unchanged. The configuration is read without executing shell code from the config file.
 
-**v1.0.5 package built and offline-tested; GitHub Release not yet published.** The updated script has been tested on the physical DXP6800 Pro in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the setting (purple 50); NAS restart was also reported successful. Offline regression tests and the local Debian package build passed. Installation/upgrade using the finished v1.0.5 `.deb` on the NAS remains to be validated. The published v1.0.4 `.deb` does not include this feature. See [v1.0.5 release-candidate notes](RELEASE_NOTES_v1.0.5.md).
+**v1.0.5 package built and successfully upgraded on the physical DXP6800 Pro (21 December 2026).** The new Power script was verified in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the option (purple 50). A reboot succeeded with the improved script before the package upgrade. After the package upgrade, all five services reported active, `dpkg-query` confirmed 1.0.5, and the Power LED showed the default purple (`255 0 255`, brightness 50). A separate reboot with the v1.0.5 package installed is not documented. Offline regression tests and package build passed. The v1.0.4 release binary does not include this feature. See [v1.0.5 release notes](RELEASE_NOTES_v1.0.5.md).
+
+See also the [French v1.0.5 technical dossier](docs/DOSSIER_TECHNIQUE_UGREEN_LED_COMPLETE_v1.0.5.md) and [configuration guide](docs/GUIDE_V1.0.5_FR.md).
 
 ## Features
 
 - Consolidates three older packages: `led-ugreen-dkms 0.3`, `led-ugreen-utils 0.3`, and `ugreen-led-manager 1.0.0`.
 - DKMS kernel driver, disk activity and SMART indication, network activity LEDs.
 - SATA hotplug detection and disk LED monitor refresh.
-- Power LED policy: DAY brightness 50, NIGHT brightness 10, OFF all LED channels off; violet default, optional configurable RGB in v1.0.5 sources. Control `on|day|night|off|restart|status`.
+- Power LED policy: DAY brightness 50, NIGHT brightness 10, OFF all LED channels off; violet default, optional configurable RGB in the v1.0.5 package. Control `on|day|night|off|restart|status`.
 - New v1.0.3 disk standby / wake LED indicator.
 - APT dependencies including `i2c-tools`, migration/setup, diagnostic scripts.
 
@@ -81,15 +84,21 @@ The original three `.deb` archives are not nested inside this package; their fun
 
 ## Install / upgrade
 
-Download the v1.0.4 binary from the [Releases page](https://github.com/Damien91070/ugreen-led-all-in-one-install/releases) when it is published.
+**Package 1.0.5:** successfully installed and verified on the DXP6800 Pro. At the time of this documentation update, the [GitHub Releases page](https://github.com/Damien91070/ugreen-led-control/releases) still shows **v1.0.4** as the latest published release; the v1.0.5 asset and tag are not yet visible through the GitHub API. Until the v1.0.5 Release is confirmed, do not claim that its binary can be downloaded from GitHub.
+
+After obtaining and verifying `ugreen-led-complete_1.0.5_amd64.deb` (see [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt)), upgrade using:
 
 ```bash
-apt update
-apt install ./ugreen-led-complete_1.0.4_amd64.deb
-ugreen-led-complete-setup
-systemctl restart ugreen-diskiomon.service
-ugreen-led-complete-check
+apt -s install ./ugreen-led-complete_1.0.5_amd64.deb
+apt install ./ugreen-led-complete_1.0.5_amd64.deb
+ugreen-led-control restart
+ugreen-led-control status
+dpkg-query -W ugreen-led-complete
+cat /sys/class/leds/power/color
+cat /sys/class/leds/power/brightness
 ```
+
+For a first installation or migration from older packages, follow the [full installation documentation](docs/Documentation%20UGREEN%20LED%20Complete%201.0.4.md) and [v1.0.5 addendum](docs/GUIDE_V1.0.5_FR.md), particularly the DKMS setup and kernel-header checks. Do not automatically rerun migration/setup on a working upgraded NAS unless required.
 
 Matching Linux **kernel headers and build tools** are required for DKMS and may not be installed automatically. Verify `/lib/modules/$(uname -r)/build` exists.
 
@@ -109,9 +118,9 @@ Never force a disk in an active RAID array into standby just to test its LED. Fo
 
 ## Repository files and reproducibility
 
-`package/` contains the extracted Debian payload and maintainer scripts. `scripts/build-deb.sh` rebuilds the package from the payload after restoring executable permissions sometimes lost by ZIP/GitHub web uploads. `docs/GUIDE_FR.md` provides a full French Trilium reference.
+`package/` contains the extracted Debian payload and maintainer scripts. `scripts/build-deb.sh` rebuilds the package from the payload after restoring executable permissions sometimes lost by ZIP/GitHub web uploads. [the French 1.0.4 Trilium reference](docs/Documentation%20UGREEN%20LED%20Complete%201.0.4.md) and [v1.0.5 French guide](docs/GUIDE_V1.0.5_FR.md) document installation and the new RGB feature.
 
-The v1.0.4 source tree includes `package/usr/bin/ugreen-check-standby` and the updated `package/usr/bin/ugreen-diskiomon`. Before publishing, ensure the `v1.0.4` tag and release binary correspond to this source tree.
+The v1.0.5 source tree includes the v1.0.4 standby/hotplug logic and updates `package/usr/libexec/ugreen-led-set-power` plus `package/etc/ugreen-leds.example.conf`. Check that the release tag matches the package sources and verify the checksum of any uploaded release asset.
 
 The package contains precompiled upstream userspace utilities. Rebuilding the Debian archive is **not** the same as compiling all upstream userspace binaries from their original sources. The DKMS kernel module is built at installation time.
 
