@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased — configurable Power LED RGB (community contribution)
+## 1.0.5 — Configurable Power LED RGB (release candidate; not yet published)
 
 - Inspired by [@lordbeniel](https://github.com/lordbeniel/ugreen-led-control): optional `COLOR_POWER="R G B"` in `/etc/ugreen-leds.conf`.
 - Hardened input validation: each channel must be an integer in the 0–255 range; invalid or absent configuration defaults to purple `255 0 255`.
 - Preserve DAY brightness 50, NIGHT brightness 10, and existing OFF behaviour; apply changes with `ugreen-led-control restart`.
-- Development sources only: **no new release, no rebuilt `.deb`, and no physical hardware validation yet**. Published v1.0.4 remains unchanged.
+- Validated on DXP6800 Pro: blue Power RGB in DAY/NIGHT, OFF brightness 0, return to default purple when unset, and NAS reboot reported successful. Malformed RGB fallback and fresh-package upgrade are covered by offline tests / remain to be verified on a clean installation. The v1.0.5 Release has not yet been published.
 
 
 ## 1.0.4 — LED day/night/off and restart (validated on DXP6800 Pro)
