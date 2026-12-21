@@ -1,6 +1,6 @@
-# UGREEN LED Control v1.0.5 — Release candidate
+# UGREEN LED Control v1.0.5 — Release notes
 
-**Status:** Debian package built and offline-tested; upgrade of the finished v1.0.5 package on the NAS is not yet validated. Not yet published as a GitHub Release.
+**Status:** Debian package built, offline-tested, and upgraded successfully from 1.0.4 to 1.0.5 on the DXP6800 Pro. Release asset upload on GitHub remains a separate publication step.
 
 ## New in 1.0.5
 
@@ -22,7 +22,7 @@ Original upstream by [@miskcoo](https://github.com/miskcoo/ugreen_leds_controlle
 
 **Package build:** offline tests for LED modes and HDD standby passed. Debian package metadata shows version 1.0.5 amd64. Payload comparison against the archived v1.0.4 .deb showed **only two modified files**: the Power LED script and the example configuration. No files added or removed.
 
-**Remaining before publication:** install/upgrade this newly built v1.0.5 .deb on the NAS and check services and configuration persistence. No testing of other NAS models.
+**Installed-package validation (21 December 2026):** APT upgraded the NAS from 1.0.4 to 1.0.5 without removing other packages; `ugreen-led-control restart` restored DAY; all five LED services reported active, `dpkg-query` confirmed version 1.0.5, and the Power LED remained purple `255 0 255` at brightness 50. A full NAS reboot with the installed 1.0.5 package was **not separately reported**. Other NAS models remain untested.
 
 ## Setup
 
@@ -35,7 +35,7 @@ cat /sys/class/leds/power/color
 
 Existing local configuration is retained during upgrade. A new example setting is provided in **/etc/ugreen-leds.example.conf**.
 
-## Install after validation of the downloaded archive
+## Upgrade / install
 
 ~~~bash
 apt -s install ./ugreen-led-complete_1.0.5_amd64.deb
@@ -48,4 +48,4 @@ Check the SHA-256 printed with the release asset after publication; do not assum
 
 ## Built candidate SHA-256
 
-`6440e5a8f5b373bdcf7b9f9809380b63254a47604bc59c0bd52c8fe699088091` — `ugreen-led-complete_1.0.5_amd64.deb` (local build, not yet uploaded as a GitHub Release asset). See [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt).
+`6440e5a8f5b373bdcf7b9f9809380b63254a47604bc59c0bd52c8fe699088091` — `ugreen-led-complete_1.0.5_amd64.deb` (verified local build; verify checksum after uploading the GitHub Release asset). See [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt).
