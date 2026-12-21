@@ -1,11 +1,11 @@
 # Changelog
 
-## 1.0.5 — Configurable Power LED RGB (package verified on DXP6800 Pro; Release listing pending)
+## 1.0.5 — Configurable Power LED RGB (published 21 December 2026; tested on DXP6800 Pro)
 
 - Inspired by [@lordbeniel](https://github.com/lordbeniel/ugreen-led-control): optional `COLOR_POWER="R G B"` in `/etc/ugreen-leds.conf`.
 - Hardened input validation: each channel must be an integer in the 0–255 range; invalid or absent configuration defaults to purple `255 0 255`.
 - Preserve DAY brightness 50, NIGHT brightness 10, and existing OFF behaviour; apply changes with `ugreen-led-control restart`.
-- Validated on DXP6800 Pro: blue Power RGB in DAY/NIGHT, OFF brightness 0, return to default purple when unset, and NAS reboot reported successful. Malformed RGB fallback is covered by offline regression tests. The v1.0.5 Debian archive was built and its payload checked against v1.0.4 (only the Power LED script and example configuration changed). The 1.0.4 → 1.0.5 APT upgrade was successful on the DXP6800 Pro (21 Dec 2026); after `ugreen-led-control restart`, five LED services were active, package version was 1.0.5, and the Power LED was purple `255 0 255` at brightness 50. A full reboot specifically after installation of the v1.0.5 package has not been separately validated. As of the documentation update, GitHub still lists v1.0.4 as the latest Release; confirm asset and tag publication separately.
+- Validated on DXP6800 Pro: blue Power RGB in DAY/NIGHT, OFF brightness 0, return to default purple when unset, and NAS reboot reported successful. Malformed RGB fallback is covered by offline regression tests. The v1.0.5 Debian archive was built and its payload checked against v1.0.4 (only the Power LED script and example configuration changed). The 1.0.4 → 1.0.5 APT upgrade was successful on the DXP6800 Pro (21 Dec 2026); after `ugreen-led-control restart`, five LED services were active, package version was 1.0.5, and the Power LED was purple `255 0 255` at brightness 50. A full reboot specifically after installation of the v1.0.5 package has not been separately validated. The [v1.0.5 stable GitHub Release](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5) was published on 21 December 2026 with the Debian package attached.
 
 
 ## 1.0.4 — LED day/night/off and restart (validated on DXP6800 Pro)
