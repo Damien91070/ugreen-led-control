@@ -22,8 +22,8 @@ Unofficial integration of the UGREEN front-panel LED driver, monitoring tools, a
 | NAS administration | OpenMediaVault 8 |
 | Tested kernel history | `7.2.12+deb13-amd64`; DKMS also rebuilt successfully for `7.3.4+deb13-amd64` |
 | Driver | `led-ugreen/0.3`, built with DKMS |
-| Latest installed and tested package | **v1.0.5** (GitHub Release not visible as of 21 December 2026) |
-| Latest confirmed GitHub Release | **v1.0.4** |
+| Latest installed and tested package | **v1.0.5** |
+| Latest published GitHub Release | **[v1.0.5](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5)** |
 
 v1.0.2 was tested for upgrade, driver setup, systemd services, LED controls, reboot persistence, and SATA hotplug. **v1.0.3, v1.0.4 and v1.0.5 were installed and hardware-tested** on the same NAS. v1.0.4 added persistent DAY/NIGHT/OFF modes and restart; v1.0.5 adds an optional configurable Power LED RGB colour.
 
@@ -56,7 +56,7 @@ The polling interval is **at least 30 seconds**, even if a legacy config sets `S
 
 **Validated on DXP6800 Pro:** DAY/NIGHT transitions, OFF→DAY, restart in DAY/NIGHT, NIGHT persistence across reboot. OFF persistence across reboot and post-upgrade SATA hotplug not separately validated. See [1.0.4 release notes](RELEASE_NOTES_v1.0.4.md).
 
-### v1.0.5 — configurable Power LED colour (hardware-tested)
+### v1.0.5 — configurable Power LED colour (released and hardware-tested)
 
 Thanks to [@lordbeniel](https://github.com/lordbeniel) for proposing configurable Power LED colours in [his fork](https://github.com/lordbeniel/ugreen-led-control). The source code now supports an optional `COLOR_POWER` setting in `/etc/ugreen-leds.conf`:
 
@@ -67,7 +67,7 @@ ugreen-led-control restart
 
 Only three RGB integers in the range 0–255 are accepted; missing or invalid values fall back to purple (`255 0 255`). DAY/NIGHT brightness and OFF behaviour are unchanged. The configuration is read without executing shell code from the config file.
 
-**v1.0.5 package built and successfully upgraded on the physical DXP6800 Pro (21 December 2026).** The new Power script was verified in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the option (purple 50). A reboot succeeded with the improved script before the package upgrade. After the package upgrade, all five services reported active, `dpkg-query` confirmed 1.0.5, and the Power LED showed the default purple (`255 0 255`, brightness 50). A separate reboot with the v1.0.5 package installed is not documented. Offline regression tests and package build passed. The v1.0.4 release binary does not include this feature. See [v1.0.5 release notes](RELEASE_NOTES_v1.0.5.md).
+**v1.0.5 [published on GitHub](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5), built and successfully upgraded on the physical DXP6800 Pro (21 December 2026).** The new Power script was verified in DAY (blue 50), NIGHT (blue 10), OFF (0), and DAY without the option (purple 50). A reboot succeeded with the improved script before the package upgrade. After the package upgrade, all five services reported active, `dpkg-query` confirmed 1.0.5, and the Power LED showed the default purple (`255 0 255`, brightness 50). A separate reboot with the v1.0.5 package installed is not documented. Offline regression tests and package build passed. The v1.0.4 release binary does not include this feature. See [v1.0.5 release notes](RELEASE_NOTES_v1.0.5.md).
 
 See also the [French v1.0.5 technical dossier](docs/DOSSIER_TECHNIQUE_UGREEN_LED_COMPLETE_v1.0.5.md) and [configuration guide](docs/GUIDE_V1.0.5_FR.md).
 
@@ -84,7 +84,7 @@ The original three `.deb` archives are not nested inside this package; their fun
 
 ## Install / upgrade
 
-**Package 1.0.5:** successfully installed and verified on the DXP6800 Pro. At the time of this documentation update, the [GitHub Releases page](https://github.com/Damien91070/ugreen-led-control/releases) still shows **v1.0.4** as the latest published release; the v1.0.5 asset and tag are not yet visible through the GitHub API. Until the v1.0.5 Release is confirmed, do not claim that its binary can be downloaded from GitHub.
+**Package 1.0.5:** successfully installed and verified on the DXP6800 Pro, and **[published as a stable GitHub Release](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5)** on 21 December 2026. Download the [v1.0.5 Debian package](https://github.com/Damien91070/ugreen-led-control/releases/download/v1.0.5/ugreen-led-complete_1.0.5_amd64.deb) and check its SHA-256 against [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt) before installing.
 
 After obtaining and verifying `ugreen-led-complete_1.0.5_amd64.deb` (see [SHA256SUMS_v1.0.5.txt](SHA256SUMS_v1.0.5.txt)), upgrade using:
 
