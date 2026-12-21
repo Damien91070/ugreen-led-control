@@ -2,7 +2,7 @@
 
 **NAS testé :** UGREEN NASync DXP6800 Pro · **OS :** Debian 13 / OpenMediaVault 8 · **Paquet :** `ugreen-led-complete 1.0.5` (amd64)  
 **Mise à jour vérifiée :** 21 décembre 2026 (1.0.4 → 1.0.5 sur NAS réel)  
-**Publication GitHub :** à confirmer : lors de la dernière vérification de l'API GitHub, la dernière Release visible est v1.0.4.
+**Publication GitHub :** [v1.0.5 publiée en version stable](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5) le 21 décembre 2026, avec le paquet Debian en pièce jointe.
 
 Ce document complète la [documentation exhaustive v1.0.4](Documentation%20UGREEN%20LED%20Complete%201.0.4.md), qui conserve l'historique des premières versions, de la gestion des disques, du SATA hotplug et du DKMS.
 
@@ -53,7 +53,7 @@ Conserver une sauvegarde de la configuration existante :
 cp -a /etc/ugreen-leds.conf "/root/ugreen-leds.conf.bak.$(date +%Y%m%d-%H%M%S)"
 ```
 
-Après téléchargement du véritable paquet, vérifier son empreinte :
+Télécharger le [paquet Debian v1.0.5 officiel](https://github.com/Damien91070/ugreen-led-control/releases/download/v1.0.5/ugreen-led-complete_1.0.5_amd64.deb), puis vérifier son empreinte :
 
 ```bash
 sha256sum ugreen-led-complete_1.0.5_amd64.deb
