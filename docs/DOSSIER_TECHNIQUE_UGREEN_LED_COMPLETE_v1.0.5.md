@@ -1,7 +1,7 @@
 # UGREEN LED Complete — Dossier technique v1.0.5
 
 **Plateforme :** DXP6800 Pro — Debian 13 / OMV 8. **Version testée :** 1.0.5, 21 décembre 2026.
-**GitHub :** le tag et l'asset v1.0.5 ne sont pas encore visibles dans l'API du dépôt lors de cette révision. La dernière Release visible est v1.0.4.
+**GitHub :** [Release stable v1.0.5](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5) publiée le 21 décembre 2026, avec l'asset Debian `ugreen-led-complete_1.0.5_amd64.deb`.
 
 Ce document complète le [dossier historique v1.0.4](DOSSIER_TECHNIQUE_UGREEN_LED_COMPLETE_v1.0.4.md) et le [guide utilisateur v1.0.5](GUIDE_V1.0.5_FR.md).
 
