@@ -1248,3 +1248,54 @@ journalctl -u ugreen-led-manager-hotplug.service -n 30 --no-pager
 Le hotplug est déjà embarqué via `ugreen-led-manager-hotplug.service`, qui écoute les événements `udevadm monitor --udev --property --subsystem-match=block`. Il redémarre le moniteur disques environ 3 secondes après un événement SATA pertinent, **uniquement en DAY**. Aucune règle `.rules` additionnelle n'est nécessaire. Les anciens tests d'ajout/retrait SATA concernent la v1.0.3 ; ils n'ont pas été répétés après installation de la 1.0.4.
 
 **Limites :** installation vierge, compatibilité avec d'autres NAS UGREEN, persistance OFF après reboot non validée. La reconstruction DKMS et les LED ont depuis été testées sur le noyau 7.3.4 (26/11/2026, voir § 11.8) ; la compatibilité avec les noyaux futurs reste à vérifier. Ne pas utiliser `hdparm -y` sur les membres du RAID actif pour tester les LED.
+
+---
+
+### 20. Préparation de la v1.0.5 — LED Power RGB personnalisable (contribution de @lordbeniel)
+
+**Statut :** sources de la version 1.0.5 préparées, paquet Debian construit et tests hors matériel validés. La Release GitHub n'est pas encore publiée ; l'installation du **paquet v1.0.5 terminé** sur le NAS reste à vérifier.
+
+La fonctionnalité provient de la proposition de [@lordbeniel](https://github.com/lordbeniel/ugreen-led-control) : personnaliser la couleur de la LED Power par le fichier `/etc/ugreen-leds.conf`. Le code intégré ajoute une validation stricte des composantes RGB (0 à 255), sans exécuter le contenu de la configuration.
+
+#### 20.1. Configuration
+
+Dans `/etc/ugreen-leds.conf`, ajouter facultativement :
+
+```bash
+COLOR_POWER="0 0 255"   # Exemple : bleu
+```
+
+Sans cette variable, la LED reste **violette** (`255 0 255`). Une valeur mal formée ou hors plage revient également au violet. Une seule définition active de `COLOR_POWER` est recommandée.
+
+Pour réappliquer le réglage sans redémarrage du NAS :
+
+```bash
+ugreen-led-control restart
+cat /sys/class/leds/power/color
+cat /sys/class/leds/power/brightness
+```
+
+Le service `ugreen-led-manager-power.service` **n'est pas remplacé** : son `ExecStart=/usr/libexec/ugreen-led-set-power` exécute toujours le script, désormais amélioré.
+
+#### 20.2. Tests sur le DXP6800 Pro
+
+| Opération | Résultat observé |
+| --- | --- |
+| Couleur personnalisée en DAY | Bleu `0 0 255`, luminosité `50` |
+| NIGHT | Bleu `0 0 255`, luminosité `10` |
+| OFF | Luminosité `0`, stable après deux secondes |
+| Retour DAY | Bleu `0 0 255`, luminosité `50` |
+| Suppression de `COLOR_POWER` | Retour au violet `255 0 255`, luminosité `50` |
+| Redémarrage complet | Déclaré fonctionnel sur le NAS |
+| Compilation du paquet v1.0.5 | Réussie hors NAS ; tests hors matériel réussis |
+| Installation complète du nouveau .deb v1.0.5 | **Encore à vérifier** |
+
+La validation du comportement avec les nouvelles sources n'implique pas que la procédure APT de mise à jour du nouveau paquet a déjà été testée.
+
+#### 20.3. Historique et attribution
+
+- Projet initial du contrôleur : [@miskcoo](https://github.com/miskcoo/ugreen_leds_controller), licence MIT.
+- Proposition `COLOR_POWER` : [@lordbeniel](https://github.com/lordbeniel/ugreen-led-control), commits `36fd245` et `36f0493`.
+- Intégration dans UGREEN LED Control : contrôle RGB strict, retour au violet, tests hors matériel, sans changement de la logique DAY/NIGHT/OFF.
+
+Voir [RELEASE_NOTES_v1.0.5.md](../RELEASE_NOTES_v1.0.5.md). La version 1.0.4 reste la dernière Release publiée tant qu'une Release 1.0.5 n'est pas créée sur GitHub.
