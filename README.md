@@ -22,8 +22,8 @@ Unofficial integration of the UGREEN front-panel LED driver, monitoring tools, a
 | NAS administration | OpenMediaVault 8 |
 | Tested kernel history | `7.2.12+deb13-amd64`; DKMS also rebuilt successfully for `7.3.4+deb13-amd64` |
 | Driver | `led-ugreen/0.3`, built with DKMS |
-| Latest installed and tested package | **v1.0.6~rc1** (same installed payload as stable v1.0.6) |
-| Latest published GitHub Release | **[v1.0.5](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5)** |
+| Latest installed and tested package | **v1.0.6~rc1** (same installed payload as stable v1.0.6; stable package installation not separately confirmed) |
+| Latest published GitHub Release | **[v1.0.6](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.6)** |
 
 v1.0.2 was tested for upgrade, driver setup, systemd services, LED controls, reboot persistence, and SATA hotplug. **v1.0.3, v1.0.4 and v1.0.5 were installed and hardware-tested** on the same NAS. v1.0.4 added persistent DAY/NIGHT/OFF modes and restart; v1.0.5 adds an optional configurable Power LED RGB colour.
 
@@ -71,9 +71,9 @@ Only three RGB integers in the range 0–255 are accepted; missing or invalid va
 
 See also the [French v1.0.5 technical dossier](docs/DOSSIER_TECHNIQUE_UGREEN_LED_COMPLETE_v1.0.5.md) and [configuration guide](docs/GUIDE_V1.0.5_FR.md).
 
-## v1.0.6 — Network-monitor flock fix (stable package prepared)
+## v1.0.6 — Network-monitor flock fix (published)
 
-**Latest publicly verified GitHub Release: [v1.0.5](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5).** The final v1.0.6 Debian package and source are ready, but the v1.0.6 tag/release asset still need to be published and verified on GitHub.
+**Latest stable GitHub Release: [v1.0.6](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.6)** (published 28 December 2026). Download the official [v1.0.6 Debian package](https://github.com/Damien91070/ugreen-led-control/releases/download/v1.0.6/ugreen-led-complete_1.0.6_amd64.deb) and check the SHA-256.
 
 The network LED monitor sometimes failed to restart at 07:00 with `ugreen-netdevmon already running!` following the midnight scheduled stop. The old script checked for the presence of a lock file rather than an active owner and could delete another instance's lock. The v1.0.6 package changes **only** `usr/bin/ugreen-netdevmon` in the Debian payload: a `flock` wrapper holds a kernel lock; child processes cannot retain it after shutdown. The lock file is deliberately left present and must not be deleted on sight.
 
@@ -92,7 +92,7 @@ The original three `.deb` archives are not nested inside this package; their fun
 
 ### Updating to v1.0.6
 
-The v1.0.6 **stable package file has been built**, but the GitHub Release download asset must be published before it is advertised as a download. Verify the SHA-256 `0a9530e8076e7171c88c76da2365b9542ea9b9f7ac71210185971edcaa4e3011` before installing. [Release notes](RELEASE_NOTES_v1.0.6.md).
+The v1.0.6 stable package is [published on GitHub](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.6) with its Debian archive attached. Verify the SHA-256 `0a9530e8076e7171c88c76da2365b9542ea9b9f7ac71210185971edcaa4e3011` before installing. [Release notes](RELEASE_NOTES_v1.0.6.md).
 
 ```bash
 apt -s install ./ugreen-led-complete_1.0.6_amd64.deb
