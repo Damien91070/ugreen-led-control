@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.6~rc1 — Network monitoring lock fix (development / not released)
+
+- Replace the fragile `ugreen-netdevmon` lockfile-existence check and unsafe EXIT trap with a kernel-managed `flock` guard.
+- Run the monitor via `flock -n -E 75 -o`, preventing child processes (`sleep`, `ping`) from inheriting the locking descriptor and delaying an immediate restart.
+- Keep the lock file on disk: a stale path is harmless when no kernel lock is held; a competing instance is rejected without deleting the first instance's lock.
+- Add offline tests for stale lock files, concurrent starts, graceful stop, SIGKILL and reacquisition.
+- Diagnosis on DXP6800 Pro: failure at 07:00 on 21 and 28 December 2026 after the 00:00 NIGHT/OFF transition; `ugreen-netdevmon already running!`, service failed, then no process or lock remained.
+- No changes to the Power LED RGB code, LED modes, DKMS or systemd units.
+- **Release candidate only:** test on the NAS through midnight and 07:00 transitions before tagging or publishing a stable v1.0.6 release.
+
 ## 1.0.5 — Configurable Power LED RGB (published 21 December 2026; tested on DXP6800 Pro)
 
 - Inspired by [@lordbeniel](https://github.com/lordbeniel/ugreen-led-control): optional `COLOR_POWER="R G B"` in `/etc/ugreen-leds.conf`.
