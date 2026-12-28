@@ -71,6 +71,14 @@ Only three RGB integers in the range 0–255 are accepted; missing or invalid va
 
 See also the [French v1.0.5 technical dossier](docs/DOSSIER_TECHNIQUE_UGREEN_LED_COMPLETE_v1.0.5.md) and [configuration guide](docs/GUIDE_V1.0.5_FR.md).
 
+## Development test candidate: 1.0.6~rc1 (network-monitor flock fix)
+
+**Latest stable Release: [v1.0.5](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.5).** The v1.0.6~rc1 source/package is a **test candidate**, not yet a published stable release.
+
+The network LED monitor sometimes failed to restart at 07:00 with `ugreen-netdevmon already running!` following the midnight scheduled stop. The old script checked for the presence of a lock file rather than an active owner and could delete another instance's lock. The candidate changes **only** `usr/bin/ugreen-netdevmon` in the Debian payload: a `flock` wrapper holds a kernel lock; child processes cannot retain it after shutdown. The lock file is deliberately left present and must not be deleted on sight.
+
+Offline tests: `python3 tests/test_netdevmon_lock.py`. Check [candidate notes](RELEASE_NOTES_v1.0.6-rc1.md) for NAS verification, limitations, and checksum. The next acceptance test is to observe a successful scheduled 00:00 stop and 07:00 start on the DXP6800 Pro. No changes were made to the Power LED RGB settings or DAY/NIGHT/OFF behavior.
+
 ## Features
 
 - Consolidates three older packages: `led-ugreen-dkms 0.3`, `led-ugreen-utils 0.3`, and `ugreen-led-manager 1.0.0`.
