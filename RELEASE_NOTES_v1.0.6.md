@@ -1,6 +1,6 @@
 # UGREEN LED Control v1.0.6 — Network LED monitor locking fix
 
-**Status:** Stable release package built from the hardware-tested v1.0.6~rc1 payload. The v1.0.6 GitHub Release itself must be published separately; do not assume the release asset is online until verified.
+**Status:** [Stable GitHub Release v1.0.6](https://github.com/Damien91070/ugreen-led-control/releases/tag/v1.0.6) published on 28 December 2026 with Debian .deb asset attached. The stable package contains the same installed payload as the hardware-tested v1.0.6~rc1; only its Debian version metadata differs.
 
 **Tested platform:** UGREEN NASync DXP6800 Pro, Debian 13 / OpenMediaVault 8, `enp89s0`.
 
@@ -35,7 +35,7 @@ No changes to Power LED RGB, DAY/NIGHT/OFF, DKMS or systemd units. The `util-lin
 
 ## Installation / upgrade
 
-After downloading the actual `ugreen-led-complete_1.0.6_amd64.deb` archive, check its hash:
+Download the [published Debian package](https://github.com/Damien91070/ugreen-led-control/releases/download/v1.0.6/ugreen-led-complete_1.0.6_amd64.deb), then check its hash:
 
 ```bash
 sha256sum ugreen-led-complete_1.0.6_amd64.deb
