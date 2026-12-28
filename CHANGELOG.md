@@ -1,6 +1,17 @@
 # Changelog
 
-## 1.0.6~rc1 — Network monitoring lock fix (development / not released)
+## 1.0.6 — Network LED monitoring lock reliability (stable package prepared)
+
+- Promote the hardware-tested **1.0.6~rc1** network lock fix to **1.0.6** without changing the installed file payload.
+- Replace `ugreen-netdevmon` lockfile-existence logic and unsafe EXIT trap with `flock` kernel locking and `-o` (close lock descriptor for subprocesses).
+- Offline regressions verified: stale file, competing instance, normal stop, SIGTERM, SIGKILL, successful reacquisition.
+- DXP6800 Pro live tests (28 December 2026): RC1 installed, network service running after restart, duplicate command rejected with exit 1, original service remained active.
+- **Limit:** the scheduled midnight stop / 07:00 restart has not yet been observed after this correction. The stable release is proceeding on maintainer acceptance of this remaining verification risk.
+- No changes to LED Power RGB, DAY/NIGHT/OFF, DKMS or systemd units.
+- Built artifact `ugreen-led-complete_1.0.6_amd64.deb`; SHA-256 `0a9530e8076e7171c88c76da2365b9542ea9b9f7ac71210185971edcaa4e3011`. See [v1.0.6 release notes](RELEASE_NOTES_v1.0.6.md).
+- **GitHub Release asset publication is separate from preparing the source and build.**
+
+## 1.0.6~rc1 — Network monitoring lock fix (tested candidate; superseded by v1.0.6)
 
 - Replace the fragile `ugreen-netdevmon` lockfile-existence check and unsafe EXIT trap with a kernel-managed `flock` guard.
 - Run the monitor via `flock -n -E 75 -o`, preventing child processes (`sleep`, `ping`) from inheriting the locking descriptor and delaying an immediate restart.
