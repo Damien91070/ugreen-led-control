@@ -9,5 +9,5 @@ for script in preinst postinst prerm postrm; do
 done
 chmod 755 package/usr/sbin/ugreen-led-* package/usr/bin/ugreen-check-standby package/usr/bin/ugreen-diskiomon package/usr/bin/ugreen-probe-leds package/usr/bin/ugreen-netdevmon package/usr/bin/ugreen-blink-disk package/usr/bin/ugreen_leds_cli package/usr/libexec/ugreen-led-*
 mkdir -p dist
-dpkg-deb --build --root-owner-group package dist/ugreen-led-complete_1.0.6~rc1_amd64.deb
-printf 'Created: %s\n' "$(pwd)/dist/ugreen-led-complete_1.0.6~rc1_amd64.deb"
+dpkg-deb --build --root-owner-group package dist/ugreen-led-complete_1.0.6_amd64.deb
+printf 'Created: %s\n' "$(pwd)/dist/ugreen-led-complete_1.0.6_amd64.deb"
