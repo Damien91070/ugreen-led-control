@@ -1,21 +1,19 @@
 #!/usr/bin/bash
 
-# function for removing lockfile
-exit-ugreen-netdevmon() {
-  if [[ -f "/var/run/ugreen-netdevmon.lock" ]]; then
-    rm "/var/run/ugreen-netdevmon.lock"
+# Delegate exclusive ownership of the lock to flock (the wrapper process).
+# -o prevents the monitored shell and its sleep/ping subprocesses from
+# inheriting the locking descriptor and delaying an immediate restart.
+# The lock file may safely remain on disk: only the kernel lock matters.
+if [[ ${UGREEN_NETDEVMON_LOCKED:-0} != 1 ]]; then
+  export UGREEN_NETDEVMON_LOCKED=1
+  flock -n -E 75 -o /run/ugreen-netdevmon.lock /usr/bin/bash "$0" "$@"
+  rc=$?
+  if (( rc == 75 )); then
+    echo "ugreen-netdevmon already running!" >&2
+    exit 1
   fi
-}
-
-# trap exit and remove lockfile
-trap 'exit-ugreen-netdevmon' EXIT
-
-# check if script is already running
-if [[ -f "/var/run/ugreen-netdevmon.lock" ]]; then
-  echo "ugreen-netdevmon already running!"
-  exit 1
+  exit "$rc"
 fi
-touch /var/run/ugreen-netdevmon.lock
 
 { lsmod | grep ledtrig_netdev > /dev/null; } || { modprobe -v ledtrig_netdev && sleep 2; }
 
